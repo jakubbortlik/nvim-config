@@ -83,6 +83,9 @@ return {
     { "<leader>sb", function() Snacks.picker.lines() end, desc = "Buffer Lines" },
     { "<leader>sB", function() Snacks.picker.grep_buffers() end, desc = "Grep Open Buffers" },
     { "<leader>ss", function() Snacks.picker.grep() end, desc = "Grep" },
+    { "<leader>ss", function() Snacks.picker.grep({search=function(picker)
+      return picker:word()
+    end}) end, desc = "Grep", mode = { "x" } },
     { "<leader>sg", function() Snacks.picker.git_grep() end, desc = "Git Grep" },
     { "<leader>sw", function() Snacks.picker.grep_word() end, desc = "Visual selection or word", mode = { "n", "x" } },
     -- search
