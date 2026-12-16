@@ -12,6 +12,8 @@ imap("<C-]>", "<C-X><C-f>", "Complete file names")
 
 vim.keymap.set('t', '<C-[>', '<Esc>')
 
+vim.keymap.set('n', '-', '<Plug>(nvim-dir-up)')
+
 nmap("_", function()
   if vim.v.count == 0 then
     local cur_height = vim.api.nvim_win_get_height(0)
