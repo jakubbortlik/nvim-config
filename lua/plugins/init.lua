@@ -8,7 +8,15 @@ return {
       { "gC", mode = "n", desc = "Toggle caps lock" },
     },
   },
-  "tpope/vim-unimpaired", -- Pairs of handy bracket mappings
+  {
+    "tpope/vim-unimpaired",
+    init = function()
+      -- Keep Neovim's built-in multicursor motions [C and ]C
+      local disabled = { ["[C"] = "", ["]C"] = "" }
+      vim.g.nremap = disabled
+      vim.g.xremap = disabled
+    end,
+  },
   {
     "jakubbortlik/vim-keymaps", -- Switch keyboard layouts
     keys = {
