@@ -74,6 +74,11 @@ local colorize_test_results = function(results)
   return passed .. failed .. skipped .. running
 end
 
+local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+local function mcursor_count()
+  return #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, {})
+end
+
 return {
   "nvim-lualine/lualine.nvim",
   dependencies = { "nvim-tree/nvim-web-devicons", "nvim-neotest/neotest" },
@@ -148,25 +153,31 @@ return {
       },
       filetypes = {'gitlab'},
     }
+
+    -- Treat multicursor as a separate mode: recolor the outer sections (a and z)
+    local theme = vim.deepcopy(require("lualine.themes.powerline"))
+    local normal_a = theme.normal.a
+    theme.normal.a = function()
+      return mcursor_count() > 0 and { fg = "#ffffff", bg = "#875fff", gui = "bold" }
+        or normal_a
+    end
+
     require("lualine").setup({
       extensions = { gitlab_extension },
       options = {
-        theme = "powerline",
+        theme = theme,
       },
       sections = {
         lualine_a = {
           {
             function()
-              if conditions.window_wider_than(165) then
-                return mode_map[vim.api.nvim_get_mode().mode] or "__"
-              else
+              local mode = mode_map[vim.api.nvim_get_mode().mode] or "__"
+              if not conditions.window_wider_than(165) then
                 -- Abbreviate mode indicator
-                return string.gsub(
-                  mode_map[vim.api.nvim_get_mode().mode],
-                  "(%a)%a+",
-                  "%1"
-                ) or "__"
+                mode = mode:gsub("(%a)%a+", "%1")
               end
+              local n = mcursor_count()
+              return n > 0 and ("%d× %s"):format(n, mode) or mode
             end,
           },
           function() return vim.o.keymap end,
@@ -208,6 +219,14 @@ return {
         lualine_c = { { 'filename', path = 1 } },
         lualine_x = { { neotest_status }, { "location" } }
       }
+    })
+
+    -- Adding/removing multicursors triggers none of lualine's default refresh events
+    vim.api.nvim_create_autocmd("CmdAtom", {
+      group = vim.api.nvim_create_augroup("LualineMulticursor", { clear = true }),
+      callback = function()
+        require("lualine").refresh({ place = { "statusline" } })
+      end,
     })
   end,
 }
