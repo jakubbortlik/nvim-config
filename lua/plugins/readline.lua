@@ -1,6 +1,6 @@
 return {
   "jakubbortlik/readline.vim",
-  dir = "~/projects/readline.vim",
+  dir = "~/projects/private/readline.vim",
   event = {
     "CmdlineEnter",
     "InsertEnter",
