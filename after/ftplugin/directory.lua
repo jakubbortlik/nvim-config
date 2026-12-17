@@ -14,3 +14,6 @@ for lhs, cmd in pairs({
     vim.cmd(cmd .. " " .. vim.fn.fnameescape(path))
   end, { buffer = true, desc = "Close listing and open entry: " .. cmd })
 end
+
+vim.opt_local.statuscolumn = "%{%v:lua.require'core.statusline'.directory()%}"
+vim.opt_local.foldcolumn = "0"
